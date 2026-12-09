@@ -15,10 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
-class UserRegistrationServiceTests {
+class UserServiceTests {
 
 	@Autowired
-	private UserRegistrationService registrationService;
+	private UserService userService;
 
 	@Autowired
 	private CredentialsRepository credentialsRepository;
@@ -31,7 +31,7 @@ class UserRegistrationServiceTests {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
 		String password = "test-password";
 
-		UUID credentialsId = registrationService.register(" " + email.toUpperCase() + " ", password);
+		UUID credentialsId = userService.register(" " + email.toUpperCase() + " ", password);
 		Credentials credentials = credentialsRepository.findById(credentialsId).orElseThrow();
 
 		assertEquals(email, credentials.getEmail());
@@ -43,9 +43,9 @@ class UserRegistrationServiceTests {
 	@Test
 	void rejectsDuplicateEmailIgnoringCase() {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
-		registrationService.register(email, "test-password");
+		userService.register(email, "test-password");
 
 		assertThrows(UserAlreadyExistsException.class,
-				() -> registrationService.register(email.toUpperCase(), "another-password"));
+				() -> userService.register(email.toUpperCase(), "another-password"));
 	}
 }

@@ -1,0 +1,5 @@
+spring:
+  security:
+    user:
+      name: admin
+      password: $2a$10$92cnjbtSgYp2mjQ/apyqeuB0wUJwDR/j48YJAcxL5dbBg4Jr01qXC

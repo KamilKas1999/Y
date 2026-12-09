@@ -10,12 +10,12 @@ import java.util.Locale;
 import java.util.UUID;
 
 @Service
-public class UserRegistrationService {
+public class UserService {
 
 	private final CredentialsRepository credentialsRepository;
 	private final PasswordEncoder passwordEncoder;
 
-	public UserRegistrationService(CredentialsRepository credentialsRepository, PasswordEncoder passwordEncoder) {
+	public UserService(CredentialsRepository credentialsRepository, PasswordEncoder passwordEncoder) {
 		this.credentialsRepository = credentialsRepository;
 		this.passwordEncoder = passwordEncoder;
 	}
