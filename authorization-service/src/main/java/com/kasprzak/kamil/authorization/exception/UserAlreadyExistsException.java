@@ -1,4 +1,4 @@
-package com.kasprzak.kamil.authorization.service;
+package com.kasprzak.kamil.authorization.exception;
 
 public class UserAlreadyExistsException extends RuntimeException {
 

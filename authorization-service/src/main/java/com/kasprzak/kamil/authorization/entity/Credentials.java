@@ -8,19 +8,22 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "credentials")
+@Table(name = "credentials", uniqueConstraints = @UniqueConstraint(
+		name = "uk_credentials_email",
+		columnNames = "email"))
 public class Credentials {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)
 	private UUID id;
 
-	@Column(nullable = false, unique = true, length = 320)
+	@Column(nullable = false, length = 320)
 	private String email;
 
 	@Column(name = "password_hash", nullable = false)
