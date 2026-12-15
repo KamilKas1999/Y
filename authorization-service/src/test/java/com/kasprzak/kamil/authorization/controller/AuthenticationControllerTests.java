@@ -32,7 +32,7 @@ class AuthenticationControllerTests {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
 		UUID userId = authenticationService.register(email, "test-password");
 
-		mockMvc.perform(post("/api/auth/login")
+		mockMvc.perform(post("/api/v1/auth/login")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{"email":"%s","password":"test-password"}
@@ -43,7 +43,7 @@ class AuthenticationControllerTests {
 
 	@Test
 	void rejectsInvalidCredentials() throws Exception {
-		mockMvc.perform(post("/api/auth/login")
+		mockMvc.perform(post("/api/v1/auth/login")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{"email":"unknown@example.com","password":"wrong-password"}
@@ -54,7 +54,7 @@ class AuthenticationControllerTests {
 
 	@Test
 	void validatesLoginRequest() throws Exception {
-		mockMvc.perform(post("/api/auth/login")
+		mockMvc.perform(post("/api/v1/auth/login")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{"email":"not-an-email","password":"test-password"}
@@ -67,7 +67,7 @@ class AuthenticationControllerTests {
 	void registersUserWithValidPassword() throws Exception {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
 
-		mockMvc.perform(post("/api/auth/register")
+		mockMvc.perform(post("/api/v1/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{"email":"%s","password":"strong-pass1"}
@@ -78,7 +78,7 @@ class AuthenticationControllerTests {
 
 	@Test
 	void rejectsRegistrationPasswordWithoutSpecialCharacter() throws Exception {
-		mockMvc.perform(post("/api/auth/register")
+		mockMvc.perform(post("/api/v1/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{"email":"user@example.com","password":"password123"}
@@ -89,7 +89,7 @@ class AuthenticationControllerTests {
 
 	@Test
 	void rejectsRegistrationPasswordShorterThanEightCharacters() throws Exception {
-		mockMvc.perform(post("/api/auth/register")
+		mockMvc.perform(post("/api/v1/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{"email":"user@example.com","password":"abc-123"}

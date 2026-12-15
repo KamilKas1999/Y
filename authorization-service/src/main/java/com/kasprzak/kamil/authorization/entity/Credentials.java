@@ -9,6 +9,9 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.AccessLevel;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -17,6 +20,8 @@ import java.util.UUID;
 @Table(name = "credentials", uniqueConstraints = @UniqueConstraint(
 		name = "uk_credentials_email",
 		columnNames = "email"))
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Credentials {
 
 	@Id
@@ -35,9 +40,6 @@ public class Credentials {
 	@Column(name = "updated_at", nullable = false)
 	private Instant updatedAt;
 
-	protected Credentials() {
-	}
-
 	public Credentials(String email, String passwordHash) {
 		this.email = email;
 		this.passwordHash = passwordHash;
@@ -55,27 +57,7 @@ public class Credentials {
 		updatedAt = Instant.now();
 	}
 
-	public UUID getId() {
-		return id;
-	}
-
-	public String getEmail() {
-		return email;
-	}
-
-	public String getPasswordHash() {
-		return passwordHash;
-	}
-
 	public void changePasswordHash(String passwordHash) {
 		this.passwordHash = passwordHash;
-	}
-
-	public Instant getCreatedAt() {
-		return createdAt;
-	}
-
-	public Instant getUpdatedAt() {
-		return updatedAt;
 	}
 }

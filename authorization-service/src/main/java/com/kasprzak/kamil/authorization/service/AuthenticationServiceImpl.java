@@ -5,6 +5,7 @@ import com.kasprzak.kamil.authorization.exception.InvalidCredentialsException;
 import com.kasprzak.kamil.authorization.exception.InvalidRegistrationException;
 import com.kasprzak.kamil.authorization.exception.UserAlreadyExistsException;
 import com.kasprzak.kamil.authorization.repository.CredentialsRepository;
+import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,15 +16,11 @@ import java.util.Locale;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class AuthenticationServiceImpl implements AuthenticationService {
 
 	private final CredentialsRepository credentialsRepository;
 	private final PasswordEncoder passwordEncoder;
-
-	public AuthenticationServiceImpl(CredentialsRepository credentialsRepository, PasswordEncoder passwordEncoder) {
-		this.credentialsRepository = credentialsRepository;
-		this.passwordEncoder = passwordEncoder;
-	}
 
 	@Override
 	@Transactional

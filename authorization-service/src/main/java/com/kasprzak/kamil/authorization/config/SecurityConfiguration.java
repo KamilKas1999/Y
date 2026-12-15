@@ -13,16 +13,16 @@ public class SecurityConfiguration {
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		return http
 				.csrf(csrf -> csrf.ignoringRequestMatchers(
-						request -> isPostTo(request, "/api/auth/register"),
-						request -> isPostTo(request, "/api/auth/login")))
+						request -> isPostTo(request, "/api/v1/auth/register"),
+						request -> isPostTo(request, "/api/v1/auth/login")))
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers(
 								"/swagger-ui.html",
 								"/swagger-ui/**",
 								"/v3/api-docs/**")
 						.permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
 						.anyRequest().authenticated())
 				.httpBasic(basic -> {})
 				.build();
