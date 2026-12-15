@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -66,7 +67,7 @@ class AuthenticationControllerTests {
 	void registersUserWithValidPassword() throws Exception {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
 
-		mockMvc.perform(post("/api/auth")
+		mockMvc.perform(post("/api/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{"email":"%s","password":"strong-pass1"}
@@ -77,7 +78,7 @@ class AuthenticationControllerTests {
 
 	@Test
 	void rejectsRegistrationPasswordWithoutSpecialCharacter() throws Exception {
-		mockMvc.perform(post("/api/auth")
+		mockMvc.perform(post("/api/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{"email":"user@example.com","password":"password123"}
@@ -88,12 +89,21 @@ class AuthenticationControllerTests {
 
 	@Test
 	void rejectsRegistrationPasswordShorterThanEightCharacters() throws Exception {
-		mockMvc.perform(post("/api/auth")
+		mockMvc.perform(post("/api/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{"email":"user@example.com","password":"abc-123"}
 								"""))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Password must be at least 8 characters long"));
+	}
+
+	@Test
+	void servesSwaggerUiAndApiDocsWithoutAuthentication() throws Exception {
+		mockMvc.perform(get("/swagger-ui/index.html"))
+				.andExpect(status().isOk());
+
+		mockMvc.perform(get("/v3/api-docs"))
+				.andExpect(status().isOk());
 	}
 }
