@@ -15,6 +15,7 @@ public class ProfileController {
 
 	private final ProfileService profileService;
 
+	// TODO: Resolve the user ID from the authenticated principal to prevent IDOR.
 	@GetMapping("/{userId}/profile")
 	public ProfileResponse get(@PathVariable UUID userId) {
 		return toResponse(profileService.get(userId));
