@@ -31,7 +31,8 @@ public class AuthenticationController {
 
 	@PostMapping("/register")
 	public ResponseEntity<RegistrationResponse> register(@Valid @RequestBody RegistrationRequest request) {
-		UUID userId = authenticationService.register(request.email(), request.password());
+		UUID userId = authenticationService.register(
+				request.email(), request.firstName(), request.lastName(), request.password());
 		return ResponseEntity.status(HttpStatus.CREATED).body(new RegistrationResponse(userId));
 	}
 }

@@ -1,6 +1,7 @@
 package com.kasprzak.kamil.authorization.service;
 
 import com.kasprzak.kamil.authorization.entity.Credentials;
+import com.kasprzak.kamil.authorization.client.UserProfileClient;
 import com.kasprzak.kamil.authorization.exception.InvalidCredentialsException;
 import com.kasprzak.kamil.authorization.exception.InvalidRegistrationException;
 import com.kasprzak.kamil.authorization.exception.UserAlreadyExistsException;
@@ -12,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.UUID;
 
@@ -36,10 +38,13 @@ class AuthenticationServiceTests {
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 
+	@MockitoBean
+	private UserProfileClient userProfileClient;
+
 	@Test
 	void authenticatesUserWithNormalizedEmail() {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
-		UUID userId = authenticationService.register(email, "test-password");
+		UUID userId = authenticationService.register(email, "Test", "User", "test-password");
 
 		UUID authenticatedUserId = authenticationService.authenticate(" " + email.toUpperCase() + " ",
 				"test-password");
@@ -50,7 +55,7 @@ class AuthenticationServiceTests {
 	@Test
 	void rejectsIncorrectPassword() {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
-		authenticationService.register(email, "test-password");
+		authenticationService.register(email, "Test", "User", "test-password");
 
 		assertThrows(InvalidCredentialsException.class,
 				() -> authenticationService.authenticate(email, "wrong-password"));
@@ -61,7 +66,8 @@ class AuthenticationServiceTests {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
 		String password = "test-password";
 
-		UUID credentialsId = authenticationService.register(" " + email.toUpperCase() + " ", password);
+		UUID credentialsId = authenticationService.register(" " + email.toUpperCase() + " ",
+				"Test", "User", password);
 		Credentials credentials = credentialsRepository.findById(credentialsId).orElseThrow();
 
 		assertEquals(email, credentials.getEmail());
@@ -71,24 +77,40 @@ class AuthenticationServiceTests {
 	}
 
 	@Test
+	void callsUserServiceToCreateProfileWithFullName() {
+		String email = "user-" + UUID.randomUUID() + "@example.com";
+
+		UUID userId = authenticationService.register(email, "Jane", "Doe", "test-password");
+
+		org.mockito.Mockito.verify(userProfileClient).createProfile(userId, "Jane Doe");
+	}
+
+	@Test
 	void rejectsBlankEmailDuringRegistration() {
 		assertThrows(InvalidRegistrationException.class,
-				() -> authenticationService.register(" ", "test-password"));
+				() -> authenticationService.register(" ", "Test", "User", "test-password"));
+	}
+
+	@Test
+	void rejectsCombinedNameLongerThanProfileDisplayNameLimit() {
+		assertThrows(InvalidRegistrationException.class,
+				() -> authenticationService.register("user@example.com", "A".repeat(50),
+						"B".repeat(50), "test-password"));
 	}
 
 	@Test
 	void rejectsDuplicateEmailIgnoringCase() {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
-		authenticationService.register(email, "test-password");
+		authenticationService.register(email, "Test", "User", "test-password");
 
 		assertThrows(UserAlreadyExistsException.class,
-				() -> authenticationService.register(email.toUpperCase(), "another-password"));
+				() -> authenticationService.register(email.toUpperCase(), "Test", "User", "another-password"));
 	}
 
 	@Test
 	void databaseRejectsDuplicateEmail() {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
-		authenticationService.register(email, "test-password");
+		authenticationService.register(email, "Test", "User", "test-password");
 
 		assertThrows(DataIntegrityViolationException.class,
 				() -> credentialsRepository.saveAndFlush(
@@ -107,9 +129,10 @@ class AuthenticationServiceTests {
 		when(repository.saveAndFlush(any(Credentials.class)))
 				.thenThrow(new DataIntegrityViolationException("duplicate email", constraintViolation));
 
-		AuthenticationService service = new AuthenticationServiceImpl(repository, encoder);
+		AuthenticationService service = new AuthenticationServiceImpl(repository, encoder, userProfileClient);
 
-		assertThrows(UserAlreadyExistsException.class, () -> service.register(email, "test-password"));
+		assertThrows(UserAlreadyExistsException.class,
+				() -> service.register(email, "Test", "User", "test-password"));
 	}
 
 	@Test

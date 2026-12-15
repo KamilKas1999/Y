@@ -1,5 +1,6 @@
 package com.kasprzak.kamil.authorization.controller;
 
+import com.kasprzak.kamil.authorization.client.UserProfileClient;
 import com.kasprzak.kamil.authorization.service.AuthenticationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
@@ -15,6 +17,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -27,10 +32,13 @@ class AuthenticationControllerTests {
 	@Autowired
 	private AuthenticationService authenticationService;
 
+	@MockitoBean
+	private UserProfileClient userProfileClient;
+
 	@Test
 	void logsInWithValidCredentialsWithoutAuthenticationOrCsrfToken() throws Exception {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
-		UUID userId = authenticationService.register(email, "test-password");
+		UUID userId = authenticationService.register(email, "Test", "User", "test-password");
 
 		mockMvc.perform(post("/api/v1/auth/login")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -57,7 +65,7 @@ class AuthenticationControllerTests {
 		mockMvc.perform(post("/api/v1/auth/login")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"email":"not-an-email","password":"test-password"}
+								{"email":"not-an-email","firstName":"Jane","lastName":"Doe","password":"test-password"}
 								"""))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").exists());
@@ -70,10 +78,12 @@ class AuthenticationControllerTests {
 		mockMvc.perform(post("/api/v1/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"email":"%s","password":"strong-pass1"}
+								{"email":"%s","firstName":"Jane","lastName":"Doe","password":"strong-pass1"}
 								""".formatted(email)))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.id").isNotEmpty());
+
+		verify(userProfileClient).createProfile(any(UUID.class), eq("Jane Doe"));
 	}
 
 	@Test
@@ -81,7 +91,7 @@ class AuthenticationControllerTests {
 		mockMvc.perform(post("/api/v1/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"email":"user@example.com","password":"password123"}
+								{"email":"user@example.com","firstName":"Jane","lastName":"Doe","password":"password123"}
 								"""))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Password must contain at least one special character"));
@@ -92,7 +102,7 @@ class AuthenticationControllerTests {
 		mockMvc.perform(post("/api/v1/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
-								{"email":"user@example.com","password":"abc-123"}
+								{"email":"user@example.com","firstName":"Jane","lastName":"Doe","password":"abc-123"}
 								"""))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Password must be at least 8 characters long"));

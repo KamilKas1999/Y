@@ -9,5 +9,5 @@ import java.util.UUID;
 public record CreateProfileRequest(
 		@NotNull UUID userId,
 		@NotBlank @Size(max = 100) String displayName,
-		@NotBlank @Size(max = 500) String bio) {
+		@NotNull @Size(max = 500) String bio) {
 }
