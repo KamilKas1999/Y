@@ -2,8 +2,10 @@ package com.kasprzak.kamil.authorization.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -12,24 +14,20 @@ public class SecurityConfiguration {
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		return http
-				.csrf(csrf -> csrf.ignoringRequestMatchers(
-						request -> isPostTo(request, "/api/v1/auth/register"),
-						request -> isPostTo(request, "/api/v1/auth/login")))
+				.csrf(AbstractHttpConfigurer::disable)
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers(
 								"/swagger-ui.html",
 								"/swagger-ui/**",
-								"/v3/api-docs/**")
+								"/v3/api-docs/**",
+								"/api/v1/auth/register",
+								"/api/v1/auth/login")
 						.permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
 						.anyRequest().authenticated())
-				.httpBasic(basic -> {})
+				.sessionManagement(session -> session
+						.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.oauth2ResourceServer(resourceServer -> resourceServer
+						.jwt(Customizer.withDefaults()))
 				.build();
-	}
-
-	private boolean isPostTo(jakarta.servlet.http.HttpServletRequest request, String path) {
-		return HttpMethod.POST.matches(request.getMethod())
-				&& (request.getContextPath() + path).equals(request.getRequestURI());
 	}
 }

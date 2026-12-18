@@ -46,7 +46,41 @@ class AuthenticationControllerTests {
 								{"email":"%s","password":"test-password"}
 								""".formatted(email)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(userId.toString()));
+				.andExpect(jsonPath("$.id").value(userId.toString()))
+				.andExpect(jsonPath("$.token.accessToken").isNotEmpty())
+				.andExpect(jsonPath("$.token.tokenType").value("Bearer"))
+				.andExpect(jsonPath("$.token.expiresIn").value(900));
+	}
+
+	@Test
+	void requiresValidJwtForOtherEndpoints() throws Exception {
+		mockMvc.perform(get("/api/v1/protected-resource"))
+				.andExpect(status().isUnauthorized());
+
+		mockMvc.perform(get("/api/v1/protected-resource")
+						.header("Authorization", "Bearer invalid-token"))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void acceptsLoginJwtForAuthenticatedRequests() throws Exception {
+		String email = "user-" + UUID.randomUUID() + "@example.com";
+		authenticationService.register(email, "Test", "User", "test-password");
+
+		String token = mockMvc.perform(post("/api/v1/auth/login")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"email":"%s","password":"test-password"}
+								""".formatted(email)))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+		String accessToken = token.replaceAll("(?s).*\"token\":\\{\"accessToken\":\"([^\"]+)\".*", "$1");
+
+		mockMvc.perform(get("/api/v1/protected-resource")
+						.header("Authorization", "Bearer " + accessToken))
+				.andExpect(status().isNotFound());
 	}
 
 	@Test
