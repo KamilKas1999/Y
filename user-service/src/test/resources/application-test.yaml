@@ -1,0 +1,3 @@
+security:
+  jwt:
+    secret: test-jwt-secret-must-be-at-least-32-bytes
