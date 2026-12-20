@@ -3,7 +3,7 @@ package com.kasprzak.kamil.user_service.profile;
 import java.time.Instant;
 import java.util.UUID;
 
-public record ProfileResponse(
+public record PrivateProfileResponse(
 		UUID userId,
 		String displayName,
 		String bio,

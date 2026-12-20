@@ -55,15 +55,25 @@ class ProfileControllerTests {
 				.andExpect(jsonPath("$.displayName").value("Kamil"));
 
 		mockMvc.perform(get("/api/v1/users/{userId}/profile", userId)
+						.header("Authorization", bearerToken(UUID.randomUUID())))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.bio").value("Backend developer"))
+				.andExpect(jsonPath("$.createdAt").doesNotExist())
+				.andExpect(jsonPath("$.updatedAt").doesNotExist());
+
+		mockMvc.perform(get("/api/v1/users/me/profile")
 						.header("Authorization", bearerToken(userId)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.bio").value("Backend developer"));
+				.andExpect(jsonPath("$.userId").value(userId.toString()))
+				.andExpect(jsonPath("$.bio").value("Backend developer"))
+				.andExpect(jsonPath("$.createdAt").exists())
+				.andExpect(jsonPath("$.updatedAt").exists());
 	}
 
 	@Test
 	void returnsNotFoundForMissingProfile() throws Exception {
 		UUID userId = UUID.randomUUID();
-		mockMvc.perform(get("/api/v1/users/{userId}/profile", userId)
+		mockMvc.perform(get("/api/v1/users/me/profile")
 						.header("Authorization", bearerToken(userId)))
 				.andExpect(status().isNotFound());
 	}
@@ -80,6 +90,9 @@ class ProfileControllerTests {
 		mockMvc.perform(get("/api/v1/users/{userId}/profile", UUID.randomUUID())
 						.header("Authorization", bearerToken(UUID.randomUUID(),
 								"another-test-jwt-secret-that-is-also-32-bytes")))
+				.andExpect(status().isUnauthorized());
+
+		mockMvc.perform(get("/api/v1/users/me/profile"))
 				.andExpect(status().isUnauthorized());
 	}
 

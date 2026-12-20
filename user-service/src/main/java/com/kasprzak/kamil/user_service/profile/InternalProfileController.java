@@ -18,8 +18,8 @@ public class InternalProfileController {
 
 	// Temporary endpoint; profile creation will be triggered by a Kafka event in the future.
 	@PostMapping
-	public ResponseEntity<ProfileResponse> create(@Valid @RequestBody CreateProfileRequest request) {
+	public ResponseEntity<PrivateProfileResponse> create(@Valid @RequestBody CreateProfileRequest request) {
 		Profile profile = profileService.create(request.userId(), request);
-		return ResponseEntity.status(HttpStatus.CREATED).body(ProfileController.toResponse(profile));
+		return ResponseEntity.status(HttpStatus.CREATED).body(ProfileController.toPrivateResponse(profile));
 	}
 }

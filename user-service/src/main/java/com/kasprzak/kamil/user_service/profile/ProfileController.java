@@ -1,6 +1,8 @@
 package com.kasprzak.kamil.user_service.profile;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,14 +17,26 @@ public class ProfileController {
 
 	private final ProfileService profileService;
 
-	// TODO: Resolve the user ID from the authenticated principal to prevent IDOR.
 	@GetMapping("/{userId}/profile")
-	public ProfileResponse get(@PathVariable UUID userId) {
-		return toResponse(profileService.get(userId));
+	public PublicProfileResponse getPublicProfile(@PathVariable UUID userId) {
+		return toPublicResponse(profileService.get(userId));
 	}
 
-	static ProfileResponse toResponse(Profile profile) {
-		return new ProfileResponse(
+	@GetMapping("/me/profile")
+	public PrivateProfileResponse getMyPrivateProfile(@AuthenticationPrincipal Jwt jwt) {
+		UUID userId = UUID.fromString(jwt.getSubject());
+		return toPrivateResponse(profileService.get(userId));
+	}
+
+	static PublicProfileResponse toPublicResponse(Profile profile) {
+		return new PublicProfileResponse(
+				profile.getUserId(),
+				profile.getDisplayName(),
+				profile.getBio());
+	}
+
+	static PrivateProfileResponse toPrivateResponse(Profile profile) {
+		return new PrivateProfileResponse(
 				profile.getUserId(),
 				profile.getDisplayName(),
 				profile.getBio(),
