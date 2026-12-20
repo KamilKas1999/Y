@@ -4,7 +4,7 @@ import com.kasprzak.kamil.authorization.dto.LoginRequest;
 import com.kasprzak.kamil.authorization.dto.LoginResponse;
 import com.kasprzak.kamil.authorization.dto.RegistrationRequest;
 import com.kasprzak.kamil.authorization.dto.RegistrationResponse;
-import com.kasprzak.kamil.authorization.dto.TokenResponse;
+import com.kasprzak.kamil.authorization.mapper.AuthenticationMapper;
 import com.kasprzak.kamil.authorization.service.JwtTokenService;
 import com.kasprzak.kamil.authorization.service.AuthenticationService;
 import jakarta.validation.Valid;
@@ -25,14 +25,13 @@ public class AuthenticationController {
 
 	private final AuthenticationService authenticationService;
 	private final JwtTokenService jwtTokenService;
+	private final AuthenticationMapper authenticationMapper;
 
 	@PostMapping("/login")
 	public LoginResponse login(@Valid @RequestBody LoginRequest request) {
 		UUID userId = authenticationService.authenticate(request.email(), request.password());
 		JwtTokenService.IssuedToken token = jwtTokenService.issue(userId);
-		return new LoginResponse(
-				userId,
-				new TokenResponse(token.value(), "Bearer", token.expiresInSeconds()));
+		return authenticationMapper.toLoginResponse(userId, token);
 	}
 
 
@@ -40,6 +39,7 @@ public class AuthenticationController {
 	public ResponseEntity<RegistrationResponse> register(@Valid @RequestBody RegistrationRequest request) {
 		UUID userId = authenticationService.register(
 				request.email(), request.firstName(), request.lastName(), request.password());
-		return ResponseEntity.status(HttpStatus.CREATED).body(new RegistrationResponse(userId));
+		return ResponseEntity.status(HttpStatus.CREATED)
+				.body(authenticationMapper.toRegistrationResponse(userId));
 	}
 }
