@@ -1,6 +1,7 @@
 package com.kasprzak.kamil.authorization.service;
 
 import com.kasprzak.kamil.authorization.config.JwtConfiguration;
+import com.kasprzak.kamil.authorization.entity.UserRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -22,11 +23,12 @@ public class JwtTokenService {
 	@Value("${security.jwt.expiration-seconds:900}")
 	private long expirationSeconds;
 
-	public IssuedToken issue(UUID userId) {
+	public IssuedToken issue(UUID userId, UserRole role) {
 		Instant issuedAt = Instant.now();
 		JwtClaimsSet claims = JwtClaimsSet.builder()
 				.issuer(JwtConfiguration.ISSUER)
 				.subject(userId.toString())
+				.claim("role", role.name())
 				.issuedAt(issuedAt)
 				.expiresAt(issuedAt.plusSeconds(expirationSeconds))
 				.build();

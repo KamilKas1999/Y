@@ -1,6 +1,7 @@
 package com.kasprzak.kamil.authorization.service;
 
 import com.kasprzak.kamil.authorization.entity.Credentials;
+import com.kasprzak.kamil.authorization.entity.UserRole;
 import com.kasprzak.kamil.authorization.client.UserProfileClient;
 import com.kasprzak.kamil.authorization.exception.InvalidCredentialsException;
 import com.kasprzak.kamil.authorization.exception.InvalidRegistrationException;
@@ -46,10 +47,12 @@ class AuthenticationServiceTests {
 		String email = "user-" + UUID.randomUUID() + "@example.com";
 		UUID userId = authenticationService.register(email, "Test", "User", "test-password");
 
-		UUID authenticatedUserId = authenticationService.authenticate(" " + email.toUpperCase() + " ",
+		AuthenticationService.AuthenticatedUser authenticatedUser =
+				authenticationService.authenticate(" " + email.toUpperCase() + " ",
 				"test-password");
 
-		assertEquals(userId, authenticatedUserId);
+		assertEquals(userId, authenticatedUser.id());
+		assertEquals(UserRole.USER, authenticatedUser.role());
 	}
 
 	@Test
@@ -71,9 +74,20 @@ class AuthenticationServiceTests {
 		Credentials credentials = credentialsRepository.findById(credentialsId).orElseThrow();
 
 		assertEquals(email, credentials.getEmail());
+		assertEquals(UserRole.USER, credentials.getRole());
 		assertFalse(credentials.getPasswordHash().equals(password));
 		assertTrue(passwordEncoder.matches(password, credentials.getPasswordHash()));
 		assertTrue(credentialsRepository.existsByEmail(email));
+	}
+
+	@Test
+	void registersAdminWithAdminRole() {
+		String email = "admin-" + UUID.randomUUID() + "@example.com";
+
+		UUID credentialsId = authenticationService.registerAdmin(email, "Admin", "User", "test-password");
+		Credentials credentials = credentialsRepository.findById(credentialsId).orElseThrow();
+
+		assertEquals(UserRole.ADMIN, credentials.getRole());
 	}
 
 	@Test

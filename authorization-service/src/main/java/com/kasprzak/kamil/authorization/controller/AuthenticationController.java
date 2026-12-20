@@ -29,9 +29,10 @@ public class AuthenticationController {
 
 	@PostMapping("/login")
 	public LoginResponse login(@Valid @RequestBody LoginRequest request) {
-		UUID userId = authenticationService.authenticate(request.email(), request.password());
-		JwtTokenService.IssuedToken token = jwtTokenService.issue(userId);
-		return authenticationMapper.toLoginResponse(userId, token);
+		AuthenticationService.AuthenticatedUser user =
+				authenticationService.authenticate(request.email(), request.password());
+		JwtTokenService.IssuedToken token = jwtTokenService.issue(user.id(), user.role());
+		return authenticationMapper.toLoginResponse(user.id(), token);
 	}
 
 

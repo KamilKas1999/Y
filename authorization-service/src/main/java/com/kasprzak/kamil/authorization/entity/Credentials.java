@@ -2,6 +2,8 @@ package com.kasprzak.kamil.authorization.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -34,6 +36,10 @@ public class Credentials {
 	@Column(name = "password_hash", nullable = false)
 	private String passwordHash;
 
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20) default 'USER'")
+	private UserRole role;
+
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -41,8 +47,13 @@ public class Credentials {
 	private Instant updatedAt;
 
 	public Credentials(String email, String passwordHash) {
+		this(email, passwordHash, UserRole.USER);
+	}
+
+	public Credentials(String email, String passwordHash, UserRole role) {
 		this.email = email;
 		this.passwordHash = passwordHash;
+		this.role = role;
 	}
 
 	@PrePersist

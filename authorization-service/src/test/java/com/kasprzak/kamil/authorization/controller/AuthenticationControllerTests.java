@@ -1,6 +1,9 @@
 package com.kasprzak.kamil.authorization.controller;
 
 import com.kasprzak.kamil.authorization.client.UserProfileClient;
+import com.kasprzak.kamil.authorization.entity.Credentials;
+import com.kasprzak.kamil.authorization.entity.UserRole;
+import com.kasprzak.kamil.authorization.repository.CredentialsRepository;
 import com.kasprzak.kamil.authorization.service.AuthenticationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +34,9 @@ class AuthenticationControllerTests {
 
 	@Autowired
 	private AuthenticationService authenticationService;
+
+	@Autowired
+	private CredentialsRepository credentialsRepository;
 
 	@MockitoBean
 	private UserProfileClient userProfileClient;
@@ -121,6 +127,50 @@ class AuthenticationControllerTests {
 	}
 
 	@Test
+	void adminAccountCreationRequiresAnAdminToken() throws Exception {
+		String request = """
+				{"email":"new-admin@example.com","firstName":"New","lastName":"Admin","password":"strong-pass1"}
+				""";
+
+		mockMvc.perform(post("/api/v1/admin/users")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(request))
+				.andExpect(status().isUnauthorized());
+
+		String userEmail = "user-" + UUID.randomUUID() + "@example.com";
+		authenticationService.register(userEmail, "Regular", "User", "strong-pass1");
+		String userToken = loginAndGetToken(userEmail);
+		mockMvc.perform(post("/api/v1/admin/users")
+						.header("Authorization", "Bearer " + userToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(request))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void adminCanCreateAnotherAdmin() throws Exception {
+		String firstAdminEmail = "admin-" + UUID.randomUUID() + "@example.com";
+		authenticationService.registerAdmin(firstAdminEmail, "First", "Admin", "strong-pass1");
+		String adminToken = loginAndGetToken(firstAdminEmail);
+		String newAdminEmail = "admin-" + UUID.randomUUID() + "@example.com";
+
+		String response = mockMvc.perform(post("/api/v1/admin/users")
+						.header("Authorization", "Bearer " + adminToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"email":"%s","firstName":"New","lastName":"Admin","password":"strong-pass1"}
+								""".formatted(newAdminEmail)))
+				.andExpect(status().isCreated())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+		UUID createdId = UUID.fromString(response.replaceAll("(?s).*\"id\":\"([^\"]+)\".*", "$1"));
+
+		Credentials createdAdmin = credentialsRepository.findById(createdId).orElseThrow();
+		org.junit.jupiter.api.Assertions.assertEquals(UserRole.ADMIN, createdAdmin.getRole());
+	}
+
+	@Test
 	void rejectsRegistrationPasswordWithoutSpecialCharacter() throws Exception {
 		mockMvc.perform(post("/api/v1/auth/register")
 						.contentType(MediaType.APPLICATION_JSON)
@@ -149,5 +199,18 @@ class AuthenticationControllerTests {
 
 		mockMvc.perform(get("/v3/api-docs"))
 				.andExpect(status().isOk());
+	}
+
+	private String loginAndGetToken(String email) throws Exception {
+		String response = mockMvc.perform(post("/api/v1/auth/login")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"email":"%s","password":"strong-pass1"}
+								""".formatted(email)))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+		return response.replaceAll("(?s).*\"token\":\\{\"accessToken\":\"([^\"]+)\".*", "$1");
 	}
 }

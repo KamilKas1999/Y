@@ -2,6 +2,7 @@ package com.kasprzak.kamil.authorization.service;
 
 import com.kasprzak.kamil.authorization.client.UserProfileClient;
 import com.kasprzak.kamil.authorization.entity.Credentials;
+import com.kasprzak.kamil.authorization.entity.UserRole;
 import com.kasprzak.kamil.authorization.exception.InvalidCredentialsException;
 import com.kasprzak.kamil.authorization.exception.InvalidRegistrationException;
 import com.kasprzak.kamil.authorization.exception.UserAlreadyExistsException;
@@ -27,6 +28,16 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 	@Override
 	@Transactional
 	public UUID register(String email, String firstName, String lastName, String rawPassword) {
+		return createAccount(email, firstName, lastName, rawPassword, UserRole.USER);
+	}
+
+	@Override
+	@Transactional
+	public UUID registerAdmin(String email, String firstName, String lastName, String rawPassword) {
+		return createAccount(email, firstName, lastName, rawPassword, UserRole.ADMIN);
+	}
+
+	private UUID createAccount(String email, String firstName, String lastName, String rawPassword, UserRole role) {
 		if (email == null || email.isBlank()) {
 			throw new InvalidRegistrationException("Email must not be blank");
 		}
@@ -56,7 +67,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 		Credentials credentials;
 		try {
 			credentials = credentialsRepository.saveAndFlush(
-					new Credentials(normalizedEmail, passwordHash));
+					new Credentials(normalizedEmail, passwordHash, role));
 		} catch (DataIntegrityViolationException exception) {
 			if (isEmailUniqueConstraintViolation(exception)) {
 				throw new UserAlreadyExistsException(normalizedEmail);
@@ -71,7 +82,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public UUID authenticate(String email, String rawPassword) {
+	public AuthenticatedUser authenticate(String email, String rawPassword) {
 		if (email == null || email.isBlank()) {
 			throw new InvalidCredentialsException();
 		}
@@ -84,7 +95,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 				.filter(user -> passwordEncoder.matches(rawPassword, user.getPasswordHash()))
 				.orElseThrow(InvalidCredentialsException::new);
 
-		return credentials.getId();
+		return new AuthenticatedUser(credentials.getId(), credentials.getRole());
 	}
 
 	private String normalizeEmail(String email) {
