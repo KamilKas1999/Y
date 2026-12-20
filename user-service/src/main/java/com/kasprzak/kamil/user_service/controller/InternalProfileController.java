@@ -1,5 +1,9 @@
-package com.kasprzak.kamil.user_service.profile;
+package com.kasprzak.kamil.user_service.controller;
 
+import com.kasprzak.kamil.user_service.dto.CreateProfileRequest;
+import com.kasprzak.kamil.user_service.dto.PrivateProfileResponse;
+import com.kasprzak.kamil.user_service.entity.Profile;
+import com.kasprzak.kamil.user_service.service.ProfileService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

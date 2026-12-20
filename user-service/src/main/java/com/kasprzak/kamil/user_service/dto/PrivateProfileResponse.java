@@ -1,4 +1,4 @@
-package com.kasprzak.kamil.user_service.profile;
+package com.kasprzak.kamil.user_service.dto;
 
 import java.time.Instant;
 import java.util.UUID;

@@ -1,4 +1,4 @@
-package com.kasprzak.kamil.user_service.profile;
+package com.kasprzak.kamil.user_service.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

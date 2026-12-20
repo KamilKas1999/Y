@@ -1,4 +1,4 @@
-package com.kasprzak.kamil.user_service.profile;
+package com.kasprzak.kamil.user_service.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

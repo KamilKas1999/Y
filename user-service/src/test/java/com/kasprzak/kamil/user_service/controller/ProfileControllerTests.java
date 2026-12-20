@@ -1,4 +1,4 @@
-package com.kasprzak.kamil.user_service.profile;
+package com.kasprzak.kamil.user_service.controller;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.junit.jupiter.api.Test;

@@ -1,5 +1,10 @@
-package com.kasprzak.kamil.user_service.profile;
+package com.kasprzak.kamil.user_service.service;
 
+import com.kasprzak.kamil.user_service.dto.CreateProfileRequest;
+import com.kasprzak.kamil.user_service.entity.Profile;
+import com.kasprzak.kamil.user_service.exception.ProfileAlreadyExistsException;
+import com.kasprzak.kamil.user_service.exception.ProfileNotFoundException;
+import com.kasprzak.kamil.user_service.repository.ProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

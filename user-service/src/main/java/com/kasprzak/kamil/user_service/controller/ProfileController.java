@@ -1,5 +1,9 @@
-package com.kasprzak.kamil.user_service.profile;
+package com.kasprzak.kamil.user_service.controller;
 
+import com.kasprzak.kamil.user_service.dto.PrivateProfileResponse;
+import com.kasprzak.kamil.user_service.dto.PublicProfileResponse;
+import com.kasprzak.kamil.user_service.entity.Profile;
+import com.kasprzak.kamil.user_service.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
