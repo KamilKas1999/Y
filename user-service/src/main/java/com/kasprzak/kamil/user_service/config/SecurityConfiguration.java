@@ -21,6 +21,8 @@ public class SecurityConfiguration {
 								"/swagger-ui/**",
 								"/v3/api-docs/**")
 						.permitAll()
+						// TODO: Restrict internal routes through the API Gateway and authenticate service-to-service calls
+						// with mTLS or a service token (an API key is an alternative).
 						.requestMatchers("/internal/**")
 						.permitAll()
 						.anyRequest().authenticated())
