@@ -23,6 +23,7 @@ import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -51,8 +52,7 @@ class ProfileControllerTests {
 								}
 								""".formatted(userId)))
 				.andExpect(status().isCreated())
-				.andExpect(jsonPath("$.userId").value(userId.toString()))
-				.andExpect(jsonPath("$.displayName").value("Kamil"));
+				.andExpect(content().string(""));
 
 		mockMvc.perform(get("/api/v1/users/{userId}/profile", userId)
 						.header("Authorization", bearerToken(UUID.randomUUID())))

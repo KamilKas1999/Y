@@ -1,8 +1,6 @@
 package com.kasprzak.kamil.user_service.controller;
 
 import com.kasprzak.kamil.user_service.dto.CreateProfileRequest;
-import com.kasprzak.kamil.user_service.dto.PrivateProfileResponse;
-import com.kasprzak.kamil.user_service.entity.Profile;
 import com.kasprzak.kamil.user_service.service.ProfileService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +20,8 @@ public class InternalProfileController {
 
 	// Temporary endpoint; profile creation will be triggered by a Kafka event in the future.
 	@PostMapping
-	public ResponseEntity<PrivateProfileResponse> create(@Valid @RequestBody CreateProfileRequest request) {
-		Profile profile = profileService.create(request.userId(), request);
-		return ResponseEntity.status(HttpStatus.CREATED).body(ProfileController.toPrivateResponse(profile));
+	public ResponseEntity<Void> create(@Valid @RequestBody CreateProfileRequest request) {
+		profileService.create(request.userId(), request);
+		return ResponseEntity.status(HttpStatus.CREATED).build();
 	}
 }
