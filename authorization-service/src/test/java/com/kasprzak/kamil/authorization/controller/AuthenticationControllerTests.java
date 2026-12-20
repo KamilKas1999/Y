@@ -201,6 +201,24 @@ class AuthenticationControllerTests {
 				.andExpect(status().isOk());
 	}
 
+	@Test
+	void documentsControllerEndpointsFromTheirApiInterfaces() throws Exception {
+		mockMvc.perform(get("/v3/api-docs"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.paths['/api/v1/auth/login'].post.summary")
+						.value("Log in and receive a JWT"))
+				.andExpect(jsonPath("$.paths['/api/v1/auth/login'].post.requestBody.content['application/json'].examples.loginRequest.value.email")
+						.value("jane.doe@example.com"))
+				.andExpect(jsonPath("$.paths['/api/v1/auth/login'].post.responses['200'].content['*/*'].examples.loginResponse.value.token.tokenType")
+						.value("Bearer"))
+				.andExpect(jsonPath("$.paths['/api/v1/auth/register'].post.responses['201'].description")
+						.value("User registered"))
+				.andExpect(jsonPath("$.paths['/api/v1/admin/users'].post.summary")
+						.value("Create an administrator"))
+				.andExpect(jsonPath("$.paths['/api/v1/admin/users'].post.security[0].bearerAuth")
+						.isArray());
+	}
+
 	private String loginAndGetToken(String email) throws Exception {
 		String response = mockMvc.perform(post("/api/v1/auth/login")
 						.contentType(MediaType.APPLICATION_JSON)
